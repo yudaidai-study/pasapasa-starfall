@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PASAPASA STARFALL | パサパサこうやの ほしふるよる</title>
+<meta name="description" content="パサパサこうやの なかまたちと、星ふる夜をかけぬけるアクションゲーム。すきな なかまをえらんで、星のかけらをあつめよう！">
+<meta property="og:title" content="PASAPASA STARFALL">
+<meta property="og:description" content="パサパサこうやの なかまたちと、星ふる夜をかけぬけるアクションゲーム">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- ===== In-game HUD ===== -->
+  <div id="hud" class="screen">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div id="hearts"></div>
+        <div id="charTag"></div>
+      </div>
+      <div id="timerWrap"><div id="timer">90.0</div><div class="timer-label">TIME</div></div>
+      <div class="hud-right">
+        <div id="score">0</div>
+        <div id="combo" class="hidden"><span id="comboNum">0</span> COMBO <span id="comboMult">×1.0</span></div>
+      </div>
+    </div>
+    <button id="btnPause" class="icon-btn" aria-label="ポーズ">&#10074;&#10074;</button>
+    <div id="feverBanner" class="hidden">★ FEVER ★</div>
+    <div id="announce"></div>
+    <button id="btnSkill">
+      <div id="skillCd"></div>
+      <span id="skillGlyph">✦</span>
+      <span id="skillName">スキル</span>
+    </button>
+    <div id="stick" class="hidden"><div id="stickKnob"></div></div>
+  </div>
+
+  <!-- ===== Title ===== -->
+  <section id="title" class="screen overlay">
+    <div class="title-inner">
+      <div id="titleFloats"></div>
+      <p class="title-kicker">パサパサこうやの ほしふるよる</p>
+      <h1 class="logo"><span class="logo-sub">PASAPASA</span><span class="logo-main">STARFALL</span></h1>
+      <p class="title-desc">夜のこうやに 星のかけらが ふってくる。<br>すきな なかまをえらんで、カゲにきをつけながら<br>90びょうで たくさんあつめよう！</p>
+      <button id="btnStart" class="btn-primary">はじめる</button>
+      <div class="title-foot">
+        <span class="hint pc-hint">移動: WASD / 矢印キー &nbsp;・&nbsp; スキル: SPACE</span>
+        <span class="hint touch-hint">移動: 画面をドラッグ &nbsp;・&nbsp; スキル: 右下ボタン</span>
+      </div>
+      <button id="btnMute" class="icon-btn corner" aria-label="サウンド切替">♪</button>
+      <div id="bestBadge" class="hidden"></div>
+    </div>
+  </section>
+
+  <!-- ===== Character Select ===== -->
+  <section id="select" class="screen overlay">
+    <header class="select-head">
+      <button id="btnBackTitle" class="icon-btn" aria-label="もどる">←</button>
+      <h2>なかまを えらぼう</h2>
+      <span class="select-count">14ひきの なかまたち</span>
+    </header>
+    <div id="charGrid"></div>
+    <footer id="selectFoot">
+      <div id="selInfo">
+        <canvas id="selThumb" width="140" height="140"></canvas>
+        <div class="sel-text">
+          <div class="sel-name-row"><span id="selName">—</span><span id="selType" class="type-chip"></span></div>
+          <div class="sel-skill"><span class="skill-label">とくいわざ</span><span id="selSkillName"></span></div>
+          <div id="selSkillDesc"></div>
+          <div id="selStats"></div>
+        </div>
+      </div>
+      <button id="btnGo" class="btn-primary" disabled>このなかまで でかける</button>
+    </footer>
+  </section>
+
+  <!-- ===== Result ===== -->
+  <section id="result" class="screen overlay">
+    <div class="result-inner">
+      <p class="result-kicker" id="resultKicker">よるが あけたよ</p>
+      <div id="resultRank">A</div>
+      <div id="resultScore">0</div>
+      <p class="result-label">SCORE</p>
+      <div id="resultRows"></div>
+      <p id="resultMsg"></p>
+      <div id="resultBest" class="hidden">★ じこベストこうしん！ ★</div>
+      <div class="result-btns">
+        <button id="btnRetry" class="btn-primary">もういちど</button>
+        <button id="btnChangeChar" class="btn-ghost">なかまをかえる</button>
+        <button id="btnShare" class="btn-ghost">シェアする</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Pause ===== -->
+  <div id="pause" class="screen overlay">
+    <div class="pause-inner">
+      <h2>ひとやすみ</h2>
+      <button id="btnResume" class="btn-primary">つづける</button>
+      <button id="btnRestart" class="btn-ghost">さいしょから</button>
+      <button id="btnQuit" class="btn-ghost">タイトルへ</button>
+      <button id="btnMute2" class="btn-ghost">サウンド: ON</button>
+    </div>
+  </div>
+</div>
+<script src="characters.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
